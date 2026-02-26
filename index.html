@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tekage</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Rajdhani:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+    <div id="game-container"></div>
+
+    <!-- Part Selector Modal -->
+    <div class="mx-modal-bg" id="partModalBg" onclick="if(event.target===this)this.classList.remove('open')">
+        <div class="mx-modal">
+            <h2>SELECT PART</h2>
+            <select id="partSelect"></select>
+            <div class="mx-modal-actions">
+                <button class="mx-cancel" onclick="document.getElementById('partModalBg').classList.remove('open')">Cancel</button>
+                <button class="mx-ok" id="partConfirmBtn">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Music Map Modal -->
+    <div class="map-modal-bg" id="mapModalBg" onclick="if(event.target===this)this.classList.remove('open')">
+        <div class="map-modal">
+            <h2>MUSIC MAP</h2>
+            <textarea id="mapTextarea" readonly></textarea>
+            <div class="map-modal-actions">
+                <button class="map-export" id="mapExportBtn">Export CSV</button>
+                <button class="map-close" onclick="document.getElementById('mapModalBg').classList.remove('open')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden file input — now accepts MIDI too -->
+    <input type="file" id="mxFileInput" accept=".xml,.musicxml,.mxl,.mid,.midi">
+
+    <!-- Volume Slider -->
+    <div class="slider-overlay" id="volSliderOverlay">
+        <label>VOLUME</label>
+        <input type="range" id="volSlider" min="0" max="100" value="60">
+        <span class="val" id="volVal">60%</span>
+    </div>
+
+    <!-- Speed Slider -->
+    <div class="slider-overlay" id="spdSliderOverlay">
+        <label>SPEED</label>
+        <input type="range" id="spdSlider" min="25" max="200" value="100">
+        <span class="val" id="spdVal">1.00×</span>
+    </div>
+
+    <!-- ═══ MORE OVERLAY ═══ -->
+    <div class="more-overlay" id="moreOverlay">
+        <div class="more-panel" style="width:min(680px,94vw);padding:0;overflow:hidden;display:flex;flex-direction:column;">
+
+            <!-- Header -->
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 28px 16px;flex-shrink:0;">
+                <h2 style="font-size:26px;color:#9333ea;letter-spacing:2px;margin:0;">MORE</h2>
+                <button class="more-close" id="moreCloseBtn" style="margin:0;padding:6px 14px;">✕</button>
+            </div>
+
+            <!-- Tab bar -->
+            <div class="more-tabs">
+                <button class="more-tab-btn active" data-tab="settings">Settings</button>
+                <button class="more-tab-btn" data-tab="instruments">Instruments</button>
+                <button class="more-tab-btn" data-tab="remap">Remap Keys</button>
+                <button class="more-tab-btn" data-tab="loop">Loop</button>
+            </div>
+
+            <!-- Tab content -->
+            <div style="flex:1;overflow-y:auto;padding:20px 28px 24px;">
+
+                <!-- SETTINGS TAB -->
+                <div id="tab-settings" class="more-tab-pane active">
+                    <div class="more-section">
+                        <h3>DISPLAY</h3>
+                        <label class="toggle-row"><input type="checkbox" id="togglePianoViz" checked><span>Piano Visualizer</span></label>
+                        <label class="toggle-row"><input type="checkbox" id="toggleFallingBlocks" checked><span>Falling Blocks (off = Blind Mode)</span></label>
+                        <label class="toggle-row"><input type="checkbox" id="toggleStats"><span>Stats Panel</span></label>
+                        <label class="toggle-row"><input type="checkbox" id="toggleEarlyLate" checked><span>Early/Late Animation</span></label>
+                    </div>
+                    <div class="more-section">
+                        <h3>PLAYBACK</h3>
+                        <label class="toggle-row"><input type="checkbox" id="toggleFirstPress"><span>Start on First Press (vs 2s delay)</span></label>
+                        <label class="toggle-row"><input type="checkbox" id="toggleAutoShift"><span>Auto-Shift (shift blocks apply automatically)</span></label>
+                    </div>
+                    <div class="more-section">
+                        <h3>COLORS</h3>
+                        <div class="color-row">
+                            <span>Left Hand</span>
+                            <input type="color" id="colorLeft" value="#3b82f6">
+                        </div>
+                        <div class="color-row">
+                            <span>Right Hand</span>
+                            <input type="color" id="colorRight" value="#ec4899">
+                        </div>
+                    </div>
+                    <div class="more-section">
+                        <h3>LINKS</h3>
+                        <button class="more-btn" id="btnStukage">🔗 Open Stukage</button>
+                    </div>
+                </div>
+
+                <!-- INSTRUMENTS TAB -->
+                <div id="tab-instruments" class="more-tab-pane">
+                    <p style="color:#64748b;font-family:Rajdhani,sans-serif;font-size:14px;margin-bottom:14px;">Choose your instrument. Affects all live and playback audio.</p>
+                    <div id="instrumentGrid" class="instrument-grid"></div>
+                </div>
+
+                <!-- REMAP TAB -->
+                <div id="tab-remap" class="more-tab-pane">
+                    <p class="remap-instructions" style="margin-bottom:10px;">Click a key below, then click a note name to rebind it.</p>
+                    <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+                        <button class="more-btn" id="remapResetBtn" style="font-size:13px;padding:6px 14px;">Reset to Default</button>
+                    </div>
+                    <div id="remapGrid" class="remap-grid"></div>
+                </div>
+
+                <!-- LOOP TAB -->
+                <div id="tab-loop" class="more-tab-pane">
+                    <p style="color:#64748b;font-family:Rajdhani,sans-serif;font-size:14px;margin-bottom:16px;">Set loop In/Out points to practice a section on repeat.</p>
+                    <button class="more-btn" id="btnInOut">🔁 Set In/Out Loop Points</button>
+                    <div id="inoutDisplay" style="margin-top:14px;font-family:Rajdhani,sans-serif;font-size:18px;color:#94a3b8;">-- → --</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ IN/OUT LOOP OVERLAY ═══ -->
+    <div class="inout-overlay" id="inoutOverlay">
+        <div class="inout-bar">
+            <button class="inout-btn" id="inoutInBtn">IN (I)</button>
+            <span id="inoutDisplay">-- → --</span>
+            <button class="inout-btn" id="inoutOutBtn">OUT (O)</button>
+            <button class="inout-go" id="inoutGoBtn">GO</button>
+            <button class="inout-cancel" id="inoutCancelBtn">✕</button>
+        </div>
+    </div>
+
+    <!-- ═══ END-OF-SONG SUMMARY ═══ -->
+    <div class="summary-overlay" id="summaryOverlay" onclick="if(event.target===this)this.classList.remove('open')">
+        <div class="summary-panel">
+            <h2>SONG COMPLETE</h2>
+            <div id="summaryContent"></div>
+            <button class="summary-close" onclick="document.getElementById('summaryOverlay').classList.remove('open')">CLOSE</button>
+        </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>

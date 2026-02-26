@@ -1,0 +1,155 @@
+<!-- 
+  MORE OVERLAY — paste this into your index.html replacing the existing moreOverlay div.
+  Adds: Tab navigation (Settings | Instruments | Remap | Loop)
+  Instruments panel with 8 presets.
+  "Stukage" branding (replaces esteka).
+-->
+
+<!-- MORE OVERLAY -->
+<div id="moreOverlay" class="overlay-panel">
+  <div class="overlay-content" style="width:780px;max-height:85vh;overflow:hidden;display:flex;flex-direction:column;">
+    <div class="overlay-header">
+      <span>⚙ MORE</span>
+      <button id="moreCloseBtn" class="close-btn">✕</button>
+    </div>
+
+    <!-- Tab bar -->
+    <div class="more-tabs" style="display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid #1e293b;flex-shrink:0;">
+      <button class="more-tab-btn active" data-tab="settings">Settings</button>
+      <button class="more-tab-btn" data-tab="instruments">Instruments</button>
+      <button class="more-tab-btn" data-tab="remap">Remap Keys</button>
+      <button class="more-tab-btn" data-tab="loop">Loop</button>
+    </div>
+
+    <!-- Tab panes -->
+    <div style="flex:1;overflow-y:auto;padding:20px;">
+
+      <!-- SETTINGS TAB -->
+      <div id="tab-settings" class="more-tab-pane active">
+        <div class="toggle-row">
+          <label>Piano Visualizer</label>
+          <input type="checkbox" id="togglePianoViz" checked>
+        </div>
+        <div class="toggle-row">
+          <label>Falling Blocks</label>
+          <input type="checkbox" id="toggleFallingBlocks" checked>
+        </div>
+        <div class="toggle-row">
+          <label>Stats Panel</label>
+          <input type="checkbox" id="toggleStats" checked>
+        </div>
+        <div class="toggle-row">
+          <label>Early/Late Animation</label>
+          <input type="checkbox" id="toggleEarlyLate" checked>
+        </div>
+        <div class="toggle-row">
+          <label>Start on First Press</label>
+          <input type="checkbox" id="toggleFirstPress">
+        </div>
+        <div class="toggle-row">
+          <label>Auto Shift</label>
+          <input type="checkbox" id="toggleAutoShift" checked>
+        </div>
+
+        <div style="margin-top:16px;display:flex;gap:16px;align-items:center;">
+          <label style="color:#94a3b8;font-size:14px;">Left Hand Color</label>
+          <input type="color" id="colorLeft" value="#3b82f6">
+          <label style="color:#94a3b8;font-size:14px;">Right Hand Color</label>
+          <input type="color" id="colorRight" value="#ec4899">
+        </div>
+
+        <div style="margin-top:20px;display:flex;gap:10px;">
+          <button id="btnInOut" class="action-btn">🔁 Set Loop In/Out</button>
+          <button id="btnStukage" class="action-btn">🔗 Open Stukage</button>
+        </div>
+      </div>
+
+      <!-- INSTRUMENTS TAB -->
+      <div id="tab-instruments" class="more-tab-pane">
+        <p style="color:#64748b;font-size:14px;margin-bottom:14px;">Choose your instrument sound. The selected instrument affects all playback and live keyboard sounds.</p>
+        <div id="instrumentGrid" class="instrument-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- REMAP TAB -->
+      <div id="tab-remap" class="more-tab-pane">
+        <p style="color:#64748b;font-size:14px;margin-bottom:10px;">Click a key, then click the note to assign.</p>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+          <button id="remapResetBtn" class="action-btn" style="font-size:13px;padding:6px 14px;">Reset to Default</button>
+        </div>
+        <div id="remapGrid" class="remap-grid"></div>
+      </div>
+
+      <!-- LOOP TAB -->
+      <div id="tab-loop" class="more-tab-pane">
+        <p style="color:#64748b;font-size:14px;margin-bottom:16px;">Set a loop region to practice a section repeatedly.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button id="btnInOut" class="action-btn">🔁 Open Loop Editor</button>
+        </div>
+        <div id="inoutDisplay" style="margin-top:16px;color:#94a3b8;font-family:Rajdhani,sans-serif;font-size:18px;">-- → --</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!--
+  Add these CSS rules to your styles.css:
+
+  .more-tabs { background: #0a0a0f; }
+  .more-tab-btn {
+    padding: 8px 18px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #64748b;
+    font-family: Rajdhani, sans-serif;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .more-tab-btn.active {
+    color: #3b82f6;
+    border-bottom-color: #3b82f6;
+  }
+  .more-tab-pane { display: none; }
+  .more-tab-pane.active { display: block; }
+
+  .instrument-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .instrument-card {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .instrument-card:hover { background: #1e293b; border-color: #334155; }
+  .instrument-card.active {
+    border-color: #06b6d4;
+    background: #0c2235;
+  }
+  .inst-icon { font-size: 26px; }
+  .inst-label {
+    font-family: Rajdhani, sans-serif;
+    font-size: 16px;
+    font-weight: bold;
+    color: #e2e8f0;
+  }
+  .instrument-card.active .inst-label { color: #06b6d4; }
+  .inst-desc {
+    font-family: Rajdhani, sans-serif;
+    font-size: 13px;
+    color: #64748b;
+  }
+-->

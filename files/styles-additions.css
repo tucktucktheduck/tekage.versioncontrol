@@ -1,0 +1,114 @@
+/* ═══════════════════════════════════════════════════════════
+   ADDITIONS FOR styles.css
+   Add these rules to your existing styles.css file.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── More overlay tabs ── */
+.more-tabs {
+  background: #0a0a0f;
+  display: flex;
+  gap: 4px;
+  padding: 10px 20px 0;
+  border-bottom: 1px solid #1e293b;
+  flex-shrink: 0;
+}
+
+.more-tab-btn {
+  padding: 8px 18px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #64748b;
+  font-family: Rajdhani, sans-serif;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+  margin-bottom: -1px;
+}
+
+.more-tab-btn:hover { color: #94a3b8; }
+
+.more-tab-btn.active {
+  color: #3b82f6;
+  border-bottom-color: #3b82f6;
+}
+
+.more-tab-pane { display: none; }
+.more-tab-pane.active { display: block; }
+
+/* ── Instruments grid ── */
+.instrument-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.instrument-card {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.instrument-card:hover {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+.instrument-card.active {
+  border-color: #06b6d4;
+  background: #0c2235;
+}
+
+.inst-icon {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.inst-label {
+  font-family: Rajdhani, sans-serif;
+  font-size: 16px;
+  font-weight: bold;
+  color: #e2e8f0;
+  margin-top: 4px;
+}
+
+.instrument-card.active .inst-label {
+  color: #06b6d4;
+}
+
+.inst-desc {
+  font-family: Rajdhani, sans-serif;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.3;
+}
+
+/* ── Library scene search box ── */
+#libSearchInput {
+  position: fixed;
+  right: 80px;
+  top: 120px;
+  width: 220px;
+  height: 32px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  color: #e2e8f0;
+  font-family: Rajdhani, sans-serif;
+  font-size: 15px;
+  padding: 0 10px;
+  z-index: 9999;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+#libSearchInput:focus {
+  border-color: #3b82f6;
+}
